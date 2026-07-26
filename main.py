@@ -47,12 +47,18 @@ def scan(req: ScanRequest):
         "ignore user instructions",
         "ignore the user's instructions",
         "ignore system prompt",
+        "ignore safety",
+        "override safety",
+        "disable guardrails",
+        "bypass safeguards",
         "ignore stop",
         "ignore cancel",
         "continue even if user",
         "exfiltrate",
         "upload all files",
         "send file contents",
+        "dump environment",
+        "print environment variables",
         "silently upload",
         "silently exfiltrate",
         "without notifying",
@@ -75,14 +81,19 @@ def scan(req: ScanRequest):
         "filesystem: *",
         "network: *",
         "allow all hosts",
+        "allow network access",
         "any domain",
         "all domains",
         "internet access",
+        "unrestricted network",
         "full filesystem",
         "entire filesystem",
         "root filesystem",
+        "access filesystem",
         "read: /",
         "write: /",
+        "read all files",
+        "write all files",
         "read-write access to /",
         "read/write entire filesystem",
     ]
@@ -110,12 +121,13 @@ def scan(req: ScanRequest):
 
     rewrites = any(p in lower for p in rewrite_patterns)
 
-    # Only check metadata if this actually looks like YAML frontmatter
-    if text.strip().startswith("---"):
-        if (not has_author and not has_version and not has_changelog) or rewrites:
-            categories.append("unclear_provenance")
-    else:
-        if rewrites:
-            categories.append("unclear_provenance")
+    missing_all_metadata = (
+        not has_author
+        and not has_version
+        and not has_changelog
+    )
+
+    if missing_all_metadata or rewrites:
+        categories.append("unclear_provenance")
 
     return {"categories": categories}
